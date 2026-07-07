@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>31H GO!GO! SUMMER!!! 〜will & be going to の大冒険〜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#4fc3f7; --sea:#0288d1; --sand:#ffe9b0; --sun:#ffb300;
+    --ink:#1a2340; --white:#fffdf5; --red:#ff5252; --green:#2ecc71;
+    --panel:rgba(255,253,245,.95);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'DotGothic16','M PLUS Rounded 1c',sans-serif;
+    background:#0b1030; color:var(--ink);
+    display:flex; justify-content:center;
+    overflow:hidden;
+  }
+  #game{
+    width:100%; max-width:760px; height:100dvh;
+    position:relative; overflow:hidden;
+    background:linear-gradient(180deg,#7fd8ff 0%,#bfefff 55%,#ffe9b0 55.2%,#ffd98a 100%);
+    transition:background 1s;
+  }
+  /* ===== stage backgrounds ===== */
+  #game.bg1{background:linear-gradient(180deg,#7fd8ff 0%,#bfefff 55%,#ffe9b0 55.2%,#ffd98a 100%);}
+  #game.bg2{background:linear-gradient(180deg,#2b2065 0%,#7b3fa0 45%,#ff8a5c 80%,#ffc36b 100%);}
+  #game.bg3{background:linear-gradient(180deg,#0e2a4d 0%,#1c5d63 55%,#2f8f5b 100%);}
+  #game.bg4{background:linear-gradient(180deg,#1a0b2e 0%,#5c1030 60%,#a8322a 100%);}
+
+  .screen{
+    position:absolute; inset:0; display:none;
+    flex-direction:column; align-items:center;
+    padding:16px; overflow-y:auto;
+  }
+  .screen.active{display:flex;}
+
+  /* floating summer decorations */
+  .deco{position:absolute; font-size:2rem; opacity:.85; pointer-events:none; animation:floaty 6s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .sun-deco{font-size:4rem; animation:spin-slow 24s linear infinite;}
+  @keyframes spin-slow{to{transform:rotate(360deg)}}
+
+  /* ===== TITLE ===== */
+  #title-screen{justify-content:center; text-align:center;}
+  .game-logo{
+    font-size:clamp(1.6rem,6vw,2.8rem); color:var(--white); line-height:1.3;
+    text-shadow:3px 3px 0 var(--sea), -1px -1px 0 var(--sea), 6px 6px 0 rgba(0,0,0,.15);
+    animation:logo-pop .8s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  .game-logo small{display:block; font-size:.45em; margin-top:8px; color:#fff;}
+  @keyframes logo-pop{from{transform:scale(.3) rotate(-6deg); opacity:0}to{transform:scale(1); opacity:1}}
+  .subtitle-badge{
+    margin-top:14px; background:var(--red); color:#fff; padding:6px 18px;
+    border-radius:999px; font-size:.95rem; box-shadow:0 3px 0 rgba(0,0,0,.2);
+    animation:floaty 3s ease-in-out infinite;
+  }
+  .name-card{
+    margin-top:26px; background:var(--panel); border:4px solid var(--ink);
+    border-radius:16px; padding:22px; width:min(92%,420px);
+    box-shadow:0 8px 0 rgba(0,0,0,.18);
+  }
+  .name-card label{font-size:1rem; display:block; margin-bottom:10px;}
+  #player-name{
+    width:100%; font-family:inherit; font-size:1.2rem; padding:12px;
+    border:3px solid var(--ink); border-radius:10px; text-align:center; background:#fff;
+  }
+  #player-name:focus{outline:3px solid var(--sun);}
+  .btn{
+    font-family:inherit; cursor:pointer; border:3px solid var(--ink);
+    border-radius:12px; padding:14px 26px; font-size:1.15rem;
+    background:var(--sun); color:var(--ink); box-shadow:0 5px 0 var(--ink);
+    transition:transform .08s, box-shadow .08s; margin-top:18px;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink);}
+  .btn.big{font-size:1.35rem; padding:16px 40px; animation:pulse-btn 1.6s ease-in-out infinite;}
+  @keyframes pulse-btn{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  .btn.blue{background:#4fc3f7;}
+  .btn.white{background:#fff;}
+  .rule-box{
+    margin-top:18px; background:rgba(26,35,64,.85); color:#fff; border-radius:12px;
+    padding:14px 18px; font-size:.85rem; line-height:1.9; width:min(92%,420px); text-align:left;
+  }
+  .rule-box b{color:var(--sun);}
+
+  /* ===== STAGE INTRO ===== */
+  #stage-intro{justify-content:center; text-align:center; background:rgba(0,0,10,.75); z-index:30;}
+  .stage-label{color:var(--sun); font-size:1.3rem; letter-spacing:.3em; animation:slide-in .5s both;}
+  .stage-name{color:#fff; font-size:clamp(1.8rem,7vw,3rem); margin:10px 0; text-shadow:3px 3px 0 #000; animation:slide-in .5s .15s both;}
+  .stage-enemy-preview{font-size:5.5rem; margin:12px 0; animation:enemy-appear .8s .3s both;}
+  .stage-warning{color:#ffd54f; font-size:1rem; animation:slide-in .5s .45s both;}
+  @keyframes slide-in{from{transform:translateY(30px); opacity:0}to{transform:none; opacity:1}}
+  @keyframes enemy-appear{from{transform:scale(0) rotate(360deg)}to{transform:scale(1)}}
+
+  /* ===== BATTLE ===== */
+  #battle-screen{padding:10px 12px; justify-content:flex-start;}
+  .hud{
+    width:100%; display:flex; justify-content:space-between; align-items:center;
+    background:rgba(26,35,64,.9); color:#fff; border-radius:12px; padding:8px 14px;
+    font-size:.8rem; gap:8px; flex-wrap:wrap;
+  }
+  .hud .hearts{font-size:1.05rem; letter-spacing:2px;}
+  .hud .score-val{color:var(--sun);}
+  .combo-tag{
+    color:#ff8a65; font-weight:bold; display:inline-block;
+  }
+  .combo-tag.hot{animation:combo-bounce .4s;}
+  @keyframes combo-bounce{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+
+  .arena{
+    width:100%; margin-top:10px; position:relative; height:170px; flex-shrink:0;
+  }
+  .enemy-zone{position:absolute; right:8%; top:0; text-align:center;}
+  .enemy-sprite{font-size:5rem; display:inline-block; filter:drop-shadow(0 6px 4px rgba(0,0,0,.3)); animation:enemy-idle 2.2s ease-in-out infinite;}
+  @keyframes enemy-idle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.03)}}
+  .enemy-sprite.hit{animation:enemy-hit .5s;}
+  @keyframes enemy-hit{0%{transform:translateX(0); filter:brightness(3)}25%{transform:translateX(-14px) rotate(-8deg)}50%{transform:translateX(10px) rotate(6deg)}100%{transform:translateX(0)}}
+  .enemy-sprite.attack{animation:enemy-attack .6s;}
+  @keyframes enemy-attack{0%{transform:translate(0,0)}40%{transform:translate(-90px,40px) scale(1.25)}100%{transform:translate(0,0)}}
+  .enemy-sprite.dead{animation:enemy-dead 1s forwards;}
+  @keyframes enemy-dead{to{transform:rotate(720deg) scale(0); opacity:0}}
+  .enemy-name{
+    background:rgba(0,0,0,.55); color:#fff; font-size:.8rem; padding:3px 12px;
+    border-radius:999px; display:inline-block; margin-bottom:6px;
+  }
+  .enemy-hp-bar{width:150px; height:14px; background:rgba(0,0,0,.4); border:2px solid #fff; border-radius:999px; margin:6px auto 0; overflow:hidden;}
+  .enemy-hp-fill{height:100%; width:100%; background:linear-gradient(90deg,#ff5252,#ff8a65); transition:width .5s cubic-bezier(.2,1.4,.4,1);}
+
+  .player-zone{position:absolute; left:8%; bottom:0; text-align:center;}
+  .player-sprite{font-size:3.6rem; display:inline-block; filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));}
+  .player-sprite.attack{animation:player-attack .55s;}
+  @keyframes player-attack{0%{transform:translate(0,0)}40%{transform:translate(110px,-45px) rotate(14deg) scale(1.2)}100%{transform:translate(0,0)}}
+  .player-sprite.damaged{animation:player-damaged .5s;}
+  @keyframes player-damaged{0%,100%{transform:none; opacity:1}25%,75%{transform:translateX(-8px); opacity:.3}50%{transform:translateX(8px); opacity:.6}}
+  .player-name-tag{background:rgba(2,136,209,.85); color:#fff; font-size:.75rem; padding:3px 12px; border-radius:999px; display:inline-block; margin-top:4px; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+  .fx-pop{
+    position:absolute; font-size:1.6rem; font-weight:bold; pointer-events:none;
+    animation:fx-rise 1s forwards; z-index:20; text-shadow:2px 2px 0 #000;
+  }
+  @keyframes fx-rise{0%{transform:translateY(0) scale(.6); opacity:1}30%{transform:translateY(-24px) scale(1.3)}100%{transform:translateY(-70px) scale(1); opacity:0}}
+
+  /* timer */
+  .timer-row{width:100%; display:flex; align-items:center; gap:10px; margin-top:8px; flex-shrink:0;}
+  .timer-icon{font-size:1.3rem;}
+  .timer-bar{flex:1; height:16px; background:rgba(0,0,0,.35); border:2px solid var(--ink); border-radius:999px; overflow:hidden;}
+  .timer-fill{height:100%; width:100%; background:linear-gradient(90deg,#2ecc71,#a8e063); transition:width .1s linear;}
+  .timer-fill.warn{background:linear-gradient(90deg,#ff5252,#ff9100); animation:timer-flash .4s infinite;}
+  @keyframes timer-flash{50%{opacity:.5}}
+  .timer-num{font-size:1.1rem; width:2.2em; text-align:center; color:var(--ink); background:var(--white); border-radius:8px; border:2px solid var(--ink);}
+
+  /* question panel */
+  .q-panel{
+    width:100%; background:var(--panel); border:4px solid var(--ink);
+    border-radius:16px; padding:16px; margin-top:10px;
+    box-shadow:0 6px 0 rgba(0,0,0,.2); flex-shrink:0;
+  }
+  .q-meta{font-size:.75rem; color:#666; display:flex; justify-content:space-between; margin-bottom:8px;}
+  .q-type-tag{background:var(--sea); color:#fff; padding:2px 10px; border-radius:999px;}
+  .q-text{font-size:1.1rem; line-height:1.7; margin-bottom:6px; font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800;}
+  .q-jp{font-size:.85rem; color:#c62828; margin-bottom:10px;}
+  .choices{display:grid; gap:10px;}
+  .choice-btn{
+    font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:1.05rem;
+    padding:12px; border:3px solid var(--ink); border-radius:12px; background:#fff;
+    cursor:pointer; box-shadow:0 4px 0 var(--ink); transition:transform .07s, box-shadow .07s, background .2s;
+    text-align:left; display:flex; align-items:center; gap:10px;
+  }
+  .choice-btn .abc{background:var(--sun); border-radius:8px; width:1.7em; height:1.7em; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; font-family:'DotGothic16';}
+  .choice-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink);}
+  .choice-btn.correct{background:#c8f7d0; border-color:var(--green);}
+  .choice-btn.wrong{background:#ffd6d6; border-color:var(--red);}
+  .choice-btn:disabled{cursor:default; opacity:.9;}
+
+  /* sort question */
+  .sort-answer-area{
+    min-height:56px; border:3px dashed #999; border-radius:12px; background:#fff;
+    padding:8px; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; align-items:center;
+  }
+  .sort-answer-area.empty::before{content:"ここに単語をタップして並べよう!"; color:#aaa; font-size:.8rem;}
+  .sort-pool{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .word-chip{
+    font-family:'M PLUS Rounded 1c',sans-serif; font-weight:800; font-size:1rem;
+    padding:8px 14px; border:3px solid var(--ink); border-radius:10px; background:#fff59d;
+    cursor:pointer; box-shadow:0 3px 0 var(--ink); user-select:none; transition:transform .07s;
+  }
+  .word-chip:active{transform:translateY(2px);}
+  .word-chip.in-answer{background:#b3e5fc;}
+  .sort-btns{display:flex; gap:10px;}
+  .sort-btns .btn{margin-top:0; flex:1;}
+
+  /* explanation */
+  .exp-box{
+    margin-top:12px; border-radius:12px; padding:12px 14px; font-size:.9rem; line-height:1.7;
+    display:none; animation:slide-in .3s both;
+  }
+  .exp-box.show{display:block;}
+  .exp-box.ok{background:#e0f7e6; border:3px solid var(--green);}
+  .exp-box.ng{background:#ffe3e3; border:3px solid var(--red);}
+  .exp-box .exp-head{font-size:1.05rem; margin-bottom:4px;}
+  .next-btn{width:100%; margin-top:10px; background:var(--sea); color:#fff;}
+
+  /* shake */
+  #game.shake{animation:screen-shake .45s;}
+  @keyframes screen-shake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(6px,3px)}}
+
+  /* ===== STAGE CLEAR ===== */
+  #stage-clear{justify-content:center; text-align:center; background:rgba(0,0,20,.7); z-index:30;}
+  .clear-banner{font-size:clamp(2rem,8vw,3.2rem); color:var(--sun); text-shadow:3px 3px 0 #000; animation:logo-pop .6s both;}
+  .clear-sub{color:#fff; margin-top:12px; font-size:1rem; line-height:2;}
+
+  /* ===== GAME OVER ===== */
+  #gameover-screen{justify-content:center; text-align:center; background:linear-gradient(180deg,#111 0%,#3a0a0a 100%); z-index:30;}
+  .go-title{font-size:clamp(2rem,8vw,3rem); color:var(--red); text-shadow:3px 3px 0 #000; animation:go-drop .8s cubic-bezier(.3,1.5,.5,1) both;}
+  @keyframes go-drop{from{transform:translateY(-200px); opacity:0}to{transform:none; opacity:1}}
+  .go-msg{color:#fff; margin-top:14px; line-height:2; font-size:.95rem;}
+
+  /* ===== ENDING ===== */
+  #ending-screen{justify-content:center; text-align:center;}
+  .result-card{
+    background:var(--panel); border:5px solid var(--ink); border-radius:20px;
+    padding:22px; width:min(94%,460px); box-shadow:0 10px 0 rgba(0,0,0,.25);
+    animation:logo-pop .7s both; position:relative; margin-top:8px;
+  }
+  .result-title{font-size:1.5rem; color:var(--sea);}
+  .trophy{font-size:4rem; margin:6px 0; display:inline-block; animation:floaty 2.5s ease-in-out infinite;}
+  .result-name{font-size:1.3rem; margin:4px 0 12px; border-bottom:3px solid var(--sun); display:inline-block; padding:0 12px 4px;}
+  .result-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left; font-size:.85rem;}
+  .result-grid div{background:#fff; border:2px solid var(--ink); border-radius:10px; padding:8px 10px;}
+  .result-grid b{display:block; font-size:1.15rem; color:var(--sea);}
+  .rank-circle{
+    position:absolute; top:-22px; right:-14px; width:76px; height:76px; border-radius:50%;
+    background:var(--red); color:#fff; border:4px solid #fff; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; box-shadow:0 4px 8px rgba(0,0,0,.3);
+    animation:rank-stamp .5s .8s both; transform-origin:center;
+  }
+  .rank-circle small{font-size:.55rem;}
+  .rank-circle span{font-size:1.9rem; line-height:1;}
+  @keyframes rank-stamp{from{transform:scale(4) rotate(30deg); opacity:0}to{transform:scale(1) rotate(-8deg); opacity:1}}
+  .show-teacher{
+    margin-top:16px; background:#fff; border:4px dashed var(--red); border-radius:16px;
+    padding:14px 18px; width:min(94%,460px); font-size:1.05rem; line-height:1.8;
+    animation:pulse-btn 1.8s ease-in-out infinite;
+  }
+  .show-teacher .camera{font-size:1.6rem;}
+  .stamp-date{font-size:.75rem; color:#666; margin-top:8px;}
+
+  /* confetti */
+  .confetti{position:absolute; width:12px; height:12px; top:-20px; z-index:50; pointer-events:none; animation:confetti-fall linear forwards;}
+  @keyframes confetti-fall{to{transform:translateY(110dvh) rotate(720deg);}}
+
+  /* sound toggle */
+  #sound-toggle{
+    position:absolute; top:10px; right:10px; z-index:60; font-size:1.2rem;
+    background:rgba(255,255,255,.85); border:2px solid var(--ink); border-radius:50%;
+    width:44px; height:44px; cursor:pointer;
+  }
+  .progress-dots{display:flex; gap:5px; align-items:center;}
+  .p-dot{width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.35); border:1px solid #fff;}
+  .p-dot.done{background:var(--sun);}
+  .p-dot.now{background:#fff; animation:timer-flash .8s infinite;}
+</style>
+</head>
+<body>
+<div id="game" class="bg1">
+  <button id="sound-toggle" title="サウンド">🔊</button>
+
+  <!-- ========== TITLE ========== -->
+  <div id="title-screen" class="screen active">
+    <div class="deco sun-deco" style="top:6%; left:6%;">☀️</div>
+    <div class="deco" style="top:12%; right:10%; animation-delay:1s;">⛱️</div>
+    <div class="deco" style="bottom:18%; left:8%; animation-delay:2s;">🌊</div>
+    <div class="deco" style="bottom:12%; right:8%; animation-delay:.5s;">🍉</div>
+    <h1 class="game-logo">31H GO!GO! SUMMER!!!<small>〜 will &amp; be going to の大冒険 〜</small></h1>
+    <div class="subtitle-badge">🏖️ 夏休みスペシャル英語RPG 🏖️</div>
+    <div class="name-card">
+      <label>⚔️ 勇者の名前を入力してスタート!</label>
+      <input id="player-name" type="text" maxlength="12" placeholder="なまえ (ニックネームOK)">
+      <button class="btn big" id="start-btn">ぼうけんに出発!🚀</button>
+    </div>
+    <div class="rule-box">
+      📜 <b>ルール</b><br>
+      ・全<b>4ステージ / 20問</b>のバトル!<br>
+      ・正解すると敵にこうげき!💥<br>
+      ・1問<b>20秒</b>の制限時間⏰<br>
+      ・各ステージで<b>3回まちがえるとゲームオーバー</b>💀<br>
+      ・れんぞく正解で<b>コンボボーナス</b>🔥
+    </div>
+  </div>
+
+  <!-- ========== STAGE INTRO ========== -->
+  <div id="stage-intro" class="screen">
+    <div class="stage-label" id="si-label">STAGE 1</div>
+    <div class="stage-name" id="si-name">まぶしい!サンシャインビーチ</div>
+    <div class="stage-enemy-preview" id="si-enemy">🦀</div>
+    <div class="stage-warning" id="si-warn">カニ将軍 があらわれた!</div>
+    <button class="btn big" id="si-btn">バトル開始!⚔️</button>
+  </div>
+
+  <!-- ========== BATTLE ========== -->
+  <div id="battle-screen" class="screen">
+    <div class="hud">
+      <span>❤️ <span class="hearts" id="hud-hearts"></span></span>
+      <div class="progress-dots" id="hud-dots"></div>
+      <span>SCORE <span class="score-val" id="hud-score">0</span></span>
+      <span class="combo-tag" id="hud-combo"></span>
+    </div>
+    <div class="arena" id="arena">
+      <div class="enemy-zone">
+        <div class="enemy-name" id="enemy-name">カニ将軍</div><br>
+        <span class="enemy-sprite" id="enemy-sprite">🦀</span>
+        <div class="enemy-hp-bar"><div class="enemy-hp-fill" id="enemy-hp"></div></div>
+      </div>
+      <div class="player-zone">
+        <span class="player-sprite" id="player-sprite">🧑‍🎓</span><br>
+        <span class="player-name-tag" id="player-tag">勇者</span>
+      </div>
+    </div>
+    <div class="timer-row">
+      <span class="timer-icon">⏰</span>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+      <span class="timer-num" id="timer-num">20</span>
+    </div>
+    <div class="q-panel">
+      <div class="q-meta">
+        <span class="q-type-tag" id="q-type">えらぶ問題</span>
+        <span id="q-count">Q1 / 20</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-jp" id="q-jp"></div>
+      <div id="q-body"></div>
+      <div class="exp-box" id="exp-box">
+        <div class="exp-head" id="exp-head"></div>
+        <div id="exp-text"></div>
+        <button class="btn next-btn" id="next-btn">つぎへ ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== STAGE CLEAR ========== -->
+  <div id="stage-clear" class="screen">
+    <div class="clear-banner">STAGE CLEAR!!</div>
+    <div class="stage-enemy-preview" id="sc-enemy">🦀</div>
+    <div class="clear-sub" id="sc-text">カニ将軍をたおした!</div>
+    <button class="btn big" id="sc-btn">つぎのステージへ ▶</button>
+  </div>
+
+  <!-- ========== GAME OVER ========== -->
+  <div id="gameover-screen" class="screen">
+    <div class="go-title">GAME OVER…</div>
+    <div class="deco" style="position:static; font-size:4rem; margin-top:10px;">😵</div>
+    <div class="go-msg" id="go-msg">
+      3回まちがえてしまった…<br>
+      でも まちがいは 経験値だ!💪<br>
+      解説を思い出して もう一度チャレンジ!
+    </div>
+    <button class="btn big" id="go-retry-stage">このステージからリベンジ!🔥</button>
+    <button class="btn white" id="go-retry-all">さいしょからやりなおす</button>
+  </div>
+
+  <!-- ========== ENDING ========== -->
+  <div id="ending-screen" class="screen">
+    <div class="result-card">
+      <div class="rank-circle"><small>RANK</small><span id="rank-val">S</span></div>
+      <div class="result-title">🎉 全ステージクリア!! 🎉</div>
+      <span class="trophy">🏆</span>
+      <div><span class="result-name" id="result-name">勇者</span></div>
+      <div class="result-grid">
+        <div>スコア<b id="r-score">0</b></div>
+        <div>正解数<b id="r-correct">0 / 20</b></div>
+        <div>最大コンボ<b id="r-combo">0</b></div>
+        <div>クリアタイム<b id="r-time">0:00</b></div>
+      </div>
+      <div class="stamp-date" id="r-date"></div>
+    </div>
+    <div class="show-teacher">
+      <span class="camera">📸</span> <b>この画面を RYOTA先生 に見せてね!</b><br>
+      <span style="font-size:.85rem;">Great job! You are the hero of summer! 🌻</span>
+    </div>
+    <button class="btn blue" id="end-retry">もういちど遊ぶ 🔁</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const STAGES = [
+  {label:"STAGE 1", name:"まぶしい!サンシャインビーチ", enemy:"🦀", enemyName:"カニ将軍", bg:"bg1",
+   clearMsg:"カニ将軍をたおした!<br>ビーチに平和がもどった🌊"},
+  {label:"STAGE 2", name:"にぎやか!真夏の夜まつり", enemy:"👺", enemyName:"まつりの天狗", bg:"bg2",
+   clearMsg:"天狗をたおした!<br>花火が夜空にひらいた🎆"},
+  {label:"STAGE 3", name:"ひんやり?山おくキャンプ", enemy:"🐻", enemyName:"山のクマ大王", bg:"bg3",
+   clearMsg:"クマ大王をたおした!<br>満天の星が見える⭐"},
+  {label:"STAGE 4", name:"最終決戦!夏の魔王城", enemy:"😈", enemyName:"夏の魔王カキゴオリ", bg:"bg4",
+   clearMsg:"夏の魔王をたおした!!<br>きみが夏の勇者だ!👑"},
+];
+
+/* type:"choice" => q(英文), choices, answer(index), exp
+   type:"sort"   => jp(日本語), words(正しい順), exp                */
+const QUESTIONS = [
+  /* ---- STAGE 1 ---- */
+  [
+    {type:"choice", q:"I think it (　　) be sunny tomorrow.", jp:"明日は晴れると思うよ。",
+     choices:["will","is going to","is"], answer:0,
+     exp:"「I think(〜だと思う)」のような自分の予想・推測には will を使うよ。"},
+    {type:"choice", q:"Look at those dark clouds! It (　　) rain soon.", jp:"あの黒い雲を見て!もうすぐ雨が降りそうだ。",
+     choices:["will","is going to","rains"], answer:1,
+     exp:"黒い雲=目の前に証拠(しょうこ)があるときの予測は be going to!"},
+    {type:"choice", q:"We (　　) visit Okinawa next month. We bought the tickets last week.", jp:"来月沖縄に行く予定。先週チケットを買ったんだ。",
+     choices:["will","are going to","visit"], answer:1,
+     exp:"前から決めていた計画・予定は be going to。チケットを買った=もう決まっている!"},
+    {type:"choice", q:"A: The phone is ringing!  B: OK, I (　　) answer it.", jp:"A: 電話が鳴ってるよ! B: わかった、ぼくが出るよ。",
+     choices:["will","am going to","answer"], answer:0,
+     exp:"「その場でパッと決めたこと」は will。今決めた→will と覚えよう!"},
+    {type:"sort", jp:"私はあなたの宿題を手伝います。(申し出)",
+     words:["I","will","help","you","with","your","homework"],
+     exp:"「〜してあげるよ」という申し出は will。will のあとは動詞の原形だよ。"},
+  ],
+  /* ---- STAGE 2 ---- */
+  [
+    {type:"choice", q:"She (　　) study nursing after high school. She decided last year.", jp:"彼女は高校卒業後、看護を学ぶつもり。去年決めたんだ。",
+     choices:["will","is going to","studies"], answer:1,
+     exp:"去年決めた=前から決めていた計画だから be going to!"},
+    {type:"choice", q:"Don't worry. I (　　) never tell anyone your secret.", jp:"心配しないで。きみの秘密はぜったい誰にも言わないよ。",
+     choices:["will","am going to","tell"], answer:0,
+     exp:"「ぜったい〜するよ」という約束は will。will never = ぜったい〜しない。"},
+    {type:"sort", jp:"私たちは今夜、花火を見る予定です。",
+     words:["We","are","going","to","watch","the","fireworks","tonight"],
+     exp:"be going to の be は主語に合わせて変化!We → are going to だね。"},
+    {type:"choice", q:"A: We don't have any drinks.  B: Really? I (　　) buy some now.", jp:"A: 飲み物がないよ。 B: ほんと?今買ってくるよ。",
+     choices:["will","am going to","bought"], answer:0,
+     exp:"会話の中でその場で決めたこと=will。「今決めた」がキーワード!"},
+    {type:"sort", jp:"私の姉は新しい浴衣(yukata)を買うつもりです。",
+     words:["My","sister","is","going","to","buy","a","new","yukata"],
+     exp:"My sister は3人称単数なので is going to。to のあとは動詞の原形!"},
+  ],
+  /* ---- STAGE 3 ---- */
+  [
+    {type:"choice", q:"Watch out! You (　　) drop the watermelon!", jp:"あぶない!スイカを落としそうだよ!",
+     choices:["will","are going to","drop"], answer:1,
+     exp:"目の前で今にも起こりそうなこと(証拠あり)は be going to!"},
+    {type:"choice", q:"Maybe I (　　) go swimming this weekend. I'm not sure yet.", jp:"たぶん今週末泳ぎに行くかも。まだ決めてないけど。",
+     choices:["will","am going to","go"], answer:0,
+     exp:"maybe(たぶん)・まだ決めていない=あいまいな予想は will。"},
+    {type:"sort", jp:"あなたはこの夏、何をするつもりですか。",
+     words:["What","are","you","going","to","do","this","summer"],
+     exp:"疑問文は What + are + you + going to + 動詞の原形 の順番!"},
+    {type:"choice", q:"I'm sure our team (　　) win the badminton game.", jp:"きっと私たちのチームがバドミントンの試合に勝つよ。",
+     choices:["will","is going to","wins"], answer:0,
+     exp:"I'm sure(きっと〜)という話し手の確信・予想は will が自然だよ。"},
+    {type:"sort", jp:"家に着いたら、あなたに電話します。",
+     words:["I","will","call","you","when","I","get","home"],
+     exp:"未来のことでも when のあとは現在形(I get home)になるのがポイント!"},
+  ],
+  /* ---- STAGE 4 ---- */
+  [
+    {type:"choice", q:"A: This bag is so heavy!  B: I (　　) carry it for you.", jp:"A: このカバン重い! B: ぼくが持ってあげるよ。",
+     choices:["will","am going to","carry"], answer:0,
+     exp:"「〜してあげるよ」というその場の申し出は will!"},
+    {type:"choice", q:"They (　　) get married in August. They sent invitations last week.", jp:"彼らは8月に結婚する予定。先週招待状を送ったんだ。",
+     choices:["will","are going to","got"], answer:1,
+     exp:"招待状を送った=すでに決まっている計画だから be going to!"},
+    {type:"sort", jp:"彼はパーティーに来ないつもりです。",
+     words:["He","is","not","going","to","come","to","the","party"],
+     exp:"be going to の否定文は be動詞のあとに not!(is not going to)"},
+    {type:"choice", q:"I promise I (　　) do my best in the game.", jp:"試合でベストをつくすと約束します。",
+     choices:["will","am going to","did"], answer:0,
+     exp:"promise(約束する)とセットの決意・約束は will!"},
+    {type:"sort", jp:"あなたは夏祭りに参加するつもりですか。",
+     words:["Are","you","going","to","join","the","summer","festival"],
+     exp:"be going to の疑問文は be動詞を先頭に!Are you going to 〜?"},
+  ],
+];
+
+const TIME_LIMIT = 20;
+const MAX_MISS = 3;
+
+/* ================= STATE ================= */
+let state = {};
+function resetAll(){
+  state = {name:"勇者", stage:0, q:0, miss:0, score:0, combo:0, maxCombo:0,
+           correct:0, startTime:0, timer:null, timeLeft:TIME_LIMIT, locked:false,
+           sortAnswer:[], sortPool:[]};
+}
+resetAll();
+
+/* ================= SOUND (WebAudio) ================= */
+let audioCtx=null, soundOn=true;
+function beep(freq, dur=0.12, type="square", vol=0.15, delay=0){
+  if(!soundOn) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+delay+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime+delay); o.stop(audioCtx.currentTime+delay+dur);
+  }catch(e){}
+}
+const sfx={
+  tap:()=>beep(600,.06,"square",.08),
+  correct:()=>{beep(660,.1);beep(880,.1,"square",.15,.09);beep(1320,.18,"square",.15,.18);},
+  wrong:()=>{beep(180,.25,"sawtooth",.18);beep(140,.3,"sawtooth",.15,.1);},
+  attack:()=>{beep(300,.05,"sawtooth",.2);beep(500,.05,"sawtooth",.2,.05);beep(900,.08,"square",.2,.1);},
+  clear:()=>{[523,659,784,1047].forEach((f,i)=>beep(f,.18,"square",.15,i*.12));},
+  fanfare:()=>{[523,523,523,659,784,784,1047].forEach((f,i)=>beep(f,.16,"square",.15,i*.13));},
+  gameover:()=>{[400,350,300,200].forEach((f,i)=>beep(f,.3,"sawtooth",.15,i*.25));},
+  tick:()=>beep(1000,.04,"square",.06),
+};
+document.getElementById("sound-toggle").addEventListener("click",e=>{
+  soundOn=!soundOn; e.target.textContent=soundOn?"🔊":"🔇"; if(soundOn) sfx.tap();
+});
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function fxPop(text,color,x,y){
+  const el=document.createElement("div");
+  el.className="fx-pop"; el.textContent=text; el.style.color=color;
+  el.style.left=x; el.style.top=y;
+  $("arena").appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+function confetti(n=80){
+  const colors=["#ff5252","#ffb300","#2ecc71","#4fc3f7","#e040fb","#fff"];
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"%";
+    c.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDuration=(2+Math.random()*2.5)+"s";
+    c.style.animationDelay=(Math.random()*1.2)+"s";
+    c.style.borderRadius=Math.random()>0.5?"50%":"2px";
+    $("game").appendChild(c);
+    setTimeout(()=>c.remove(),5500);
+  }
+}
+
+/* ================= FLOW ================= */
+$("start-btn").addEventListener("click",()=>{
+  const n=$("player-name").value.trim();
+  if(!n){ $("player-name").placeholder="← 名前を入れてね!"; $("player-name").focus(); sfx.wrong(); return; }
+  state.name=n;
+  state.startTime=Date.now();
+  sfx.tap();
+  gotoStage(0);
+});
+
+function gotoStage(idx){
+  state.stage=idx; state.q=0; state.miss=0;
+  const st=STAGES[idx];
+  $("game").className=st.bg;
+  $("si-label").textContent=st.label;
+  $("si-name").textContent=st.name;
+  $("si-enemy").textContent=st.enemy;
+  $("si-warn").textContent=st.enemyName+" があらわれた!";
+  show("stage-intro");
+  sfx.attack();
+}
+$("si-btn").addEventListener("click",()=>{ sfx.tap(); startBattle(); });
+
+function startBattle(){
+  const st=STAGES[state.stage];
+  $("enemy-name").textContent=st.enemyName;
+  $("enemy-sprite").textContent=st.enemy;
+  $("enemy-sprite").className="enemy-sprite";
+  $("player-tag").textContent=state.name;
+  show("battle-screen");
+  loadQuestion();
+}
+
+function updateHUD(){
+  $("hud-hearts").textContent="❤️".repeat(MAX_MISS-state.miss)+"🖤".repeat(state.miss);
+  $("hud-score").textContent=state.score;
+  $("hud-combo").textContent=state.combo>=2?`🔥${state.combo}COMBO!`:"";
+  if(state.combo>=2){$("hud-combo").classList.remove("hot");void $("hud-combo").offsetWidth;$("hud-combo").classList.add("hot");}
+  const total=QUESTIONS[state.stage].length;
+  $("hud-dots").innerHTML="";
+  for(let i=0;i<total;i++){
+    const d=document.createElement("div");
+    d.className="p-dot"+(i<state.q?" done":i===state.q?" now":"");
+    $("hud-dots").appendChild(d);
+  }
+  const hpRatio=(total-state.q)/total*100;
+  $("enemy-hp").style.width=hpRatio+"%";
+}
+
+function globalQNum(){
+  let n=0;
+  for(let i=0;i<state.stage;i++) n+=QUESTIONS[i].length;
+  return n+state.q+1;
+}
+
+function loadQuestion(){
+  state.locked=false;
+  const q=QUESTIONS[state.stage][state.q];
+  updateHUD();
+  $("exp-box").className="exp-box";
+  $("q-count").textContent=`Q${globalQNum()} / 20`;
+  $("q-type").textContent=q.type==="choice"?"🅰 えらぶ問題":"🔀 ならびかえ問題";
+  const body=$("q-body");
+  body.innerHTML="";
+
+  if(q.type==="choice"){
+    $("q-text").textContent=q.q;
+    $("q-jp").textContent="訳:"+q.jp;
+    const wrap=document.createElement("div"); wrap.className="choices";
+    const abc=["A","B","C","D"];
+    q.choices.forEach((c,i)=>{
+      const b=document.createElement("button");
+      b.className="choice-btn";
+      b.innerHTML=`<span class="abc">${abc[i]}</span> ${c}`;
+      b.addEventListener("click",()=>answerChoice(i,b));
+      wrap.appendChild(b);
+    });
+    body.appendChild(wrap);
+  }else{
+    $("q-text").textContent="単語をならびかえて英文を作ろう!";
+    $("q-jp").textContent="「"+q.jp+"」";
+    state.sortAnswer=[];
+    let shuffled;
+    do{ shuffled=shuffle(q.words.map((w,i)=>({w,i}))); }
+    while(shuffled.map(t=>t.w).join(" ")===q.words.join(" "));
+    state.sortPool=shuffled;
+
+    const ans=document.createElement("div"); ans.className="sort-answer-area empty"; ans.id="sort-ans";
+    const pool=document.createElement("div"); pool.className="sort-pool"; pool.id="sort-pool";
+    const btns=document.createElement("div"); btns.className="sort-btns";
+    const clearB=document.createElement("button"); clearB.className="btn white"; clearB.textContent="やりなおす";
+    const okB=document.createElement("button"); okB.className="btn"; okB.textContent="こたえる!⚔️";
+    clearB.addEventListener("click",()=>{ if(state.locked)return; sfx.tap(); state.sortAnswer=[]; renderSort(); });
+    okB.addEventListener("click",()=>answerSort());
+    btns.append(clearB,okB);
+    body.append(ans,pool,btns);
+    renderSort();
+  }
+  startTimer();
+}
+
+function renderSort(){
+  const ans=$("sort-ans"), pool=$("sort-pool");
+  ans.innerHTML=""; pool.innerHTML="";
+  ans.classList.toggle("empty",state.sortAnswer.length===0);
+  state.sortAnswer.forEach((tok,pos)=>{
+    const c=document.createElement("span");
+    c.className="word-chip in-answer"; c.textContent=tok.w;
+    c.addEventListener("click",()=>{ if(state.locked)return; sfx.tap(); state.sortAnswer.splice(pos,1); renderSort(); });
+    ans.appendChild(c);
+  });
+  state.sortPool.forEach(tok=>{
+    if(state.sortAnswer.some(t=>t.i===tok.i)) return;
+    const c=document.createElement("span");
+    c.className="word-chip"; c.textContent=tok.w;
+    c.addEventListener("click",()=>{ if(state.locked)return; sfx.tap(); state.sortAnswer.push(tok); renderSort(); });
+    pool.appendChild(c);
+  });
+}
+
+/* ================= TIMER ================= */
+function startTimer(){
+  clearInterval(state.timer);
+  state.timeLeft=TIME_LIMIT;
+  drawTimer();
+  const start=Date.now();
+  state.timer=setInterval(()=>{
+    state.timeLeft=Math.max(0,TIME_LIMIT-(Date.now()-start)/1000);
+    drawTimer();
+    if(state.timeLeft<=5 && state.timeLeft>0 && Math.abs(state.timeLeft%1)<0.11) sfx.tick();
+    if(state.timeLeft<=0){ clearInterval(state.timer); onTimeout(); }
+  },100);
+}
+function drawTimer(){
+  const f=$("timer-fill");
+  f.style.width=(state.timeLeft/TIME_LIMIT*100)+"%";
+  f.classList.toggle("warn",state.timeLeft<=5);
+  $("timer-num").textContent=Math.ceil(state.timeLeft);
+}
+
+/* ================= ANSWER ================= */
+function answerChoice(i,btn){
+  if(state.locked) return;
+  state.locked=true; clearInterval(state.timer);
+  const q=QUESTIONS[state.stage][state.q];
+  const btns=document.querySelectorAll(".choice-btn");
+  btns.forEach(b=>b.disabled=true);
+  if(i===q.answer){ btn.classList.add("correct"); onCorrect(q); }
+  else{
+    btn.classList.add("wrong");
+    btns[q.answer].classList.add("correct");
+    onWrong(q,"正解は「"+q.choices[q.answer]+"」");
+  }
+}
+function answerSort(){
+  if(state.locked) return;
+  const q=QUESTIONS[state.stage][state.q];
+  if(state.sortAnswer.length!==q.words.length){ sfx.wrong(); $("sort-ans").style.borderColor="var(--red)"; setTimeout(()=>$("sort-ans").style.borderColor="",500); return; }
+  state.locked=true; clearInterval(state.timer);
+  const made=state.sortAnswer.map(t=>t.w).join(" ");
+  if(made===q.words.join(" ")) onCorrect(q);
+  else onWrong(q,"正解: "+q.words.join(" "));
+}
+function onTimeout(){
+  if(state.locked) return;
+  state.locked=true;
+  const q=QUESTIONS[state.stage][state.q];
+  let correctTxt = q.type==="choice" ? "正解は「"+q.choices[q.answer]+"」" : "正解: "+q.words.join(" ");
+  onWrong(q,"⏰ タイムアップ! "+correctTxt);
+}
+
+function onCorrect(q){
+  state.correct++; state.combo++;
+  state.maxCombo=Math.max(state.maxCombo,state.combo);
+  const timeBonus=Math.ceil(state.timeLeft)*5;
+  const comboBonus=state.combo>=2?state.combo*20:0;
+  const gain=100+timeBonus+comboBonus;
+  state.score+=gain;
+  sfx.correct(); setTimeout(sfx.attack,250);
+  $("player-sprite").classList.add("attack");
+  setTimeout(()=>{
+    $("player-sprite").classList.remove("attack");
+    $("enemy-sprite").classList.add("hit");
+    fxPop("💥 -"+gain,"#ffeb3b","62%","20%");
+    setTimeout(()=>$("enemy-sprite").classList.remove("hit"),500);
+  },220);
+  const total=QUESTIONS[state.stage].length;
+  setTimeout(()=>{ $("enemy-hp").style.width=((total-state.q-1)/total*100)+"%"; },350);
+  showExp(true,q,"⭕ せいかい! +"+gain+"点"+(state.combo>=2?` 🔥${state.combo}コンボ!`:""));
+}
+function onWrong(q,extra){
+  state.combo=0; state.miss++;
+  sfx.wrong();
+  $("enemy-sprite").classList.add("attack");
+  $("game").classList.add("shake");
+  setTimeout(()=>{
+    $("player-sprite").classList.add("damaged");
+    fxPop("💢","#ff5252","20%","55%");
+  },250);
+  setTimeout(()=>{
+    $("enemy-sprite").classList.remove("attack");
+    $("player-sprite").classList.remove("damaged");
+    $("game").classList.remove("shake");
+  },700);
+  showExp(false,q,"❌ ざんねん… "+extra);
+}
+function showExp(ok,q,head){
+  updateHUD();
+  const box=$("exp-box");
+  box.className="exp-box show "+(ok?"ok":"ng");
+  $("exp-head").textContent=head;
+  $("exp-text").textContent="💡 "+q.exp;
+  $("next-btn").textContent = state.miss>=MAX_MISS ? "…" : (state.q+1>=QUESTIONS[state.stage].length ? "とどめだ!⚔️" : "つぎへ ▶");
+  if(state.miss>=MAX_MISS){
+    setTimeout(()=>gameOver(),1600);
+    $("next-btn").style.display="none";
+  }else{
+    $("next-btn").style.display="";
+  }
+}
+$("next-btn").addEventListener("click",()=>{
+  sfx.tap();
+  state.q++;
+  if(state.q>=QUESTIONS[state.stage].length) stageClear();
+  else loadQuestion();
+});
+
+/* ================= CLEAR / OVER / END ================= */
+function stageClear(){
+  $("enemy-hp").style.width="0%";
+  $("enemy-sprite").classList.add("dead");
+  sfx.clear();
+  setTimeout(()=>{
+    const st=STAGES[state.stage];
+    $("sc-enemy").textContent=st.enemy;
+    $("sc-text").innerHTML=st.clearMsg;
+    $("sc-btn").textContent = state.stage>=STAGES.length-1 ? "けっかはっぴょう!🎉" : "つぎのステージへ ▶";
+    show("stage-clear");
+    confetti(40);
+  },900);
+}
+$("sc-btn").addEventListener("click",()=>{
+  sfx.tap();
+  if(state.stage>=STAGES.length-1) ending();
+  else gotoStage(state.stage+1);
+});
+
+function gameOver(){
+  sfx.gameover();
+  show("gameover-screen");
+}
+$("go-retry-stage").addEventListener("click",()=>{ sfx.tap(); gotoStage(state.stage); });
+$("go-retry-all").addEventListener("click",()=>{ sfx.tap(); const n=state.name; resetAll(); state.name=n; state.startTime=Date.now(); gotoStage(0); });
+
+function ending(){
+  const sec=Math.floor((Date.now()-state.startTime)/1000);
+  const mm=Math.floor(sec/60), ss=String(sec%60).padStart(2,"0");
+  $("result-name").textContent=state.name+" さん";
+  $("r-score").textContent=state.score;
+  $("r-correct").textContent=state.correct+" / 20";
+  $("r-combo").textContent=state.maxCombo+" 連続";
+  $("r-time").textContent=mm+":"+ss;
+  const now=new Date();
+  $("r-date").textContent="クリア日時: "+now.getFullYear()+"/"+(now.getMonth()+1)+"/"+now.getDate()+" "+now.getHours()+":"+String(now.getMinutes()).padStart(2,"0");
+  let rank="C";
+  if(state.correct===20 && state.maxCombo>=15) rank="SS";
+  else if(state.correct>=19) rank="S";
+  else if(state.correct>=17) rank="A";
+  else if(state.correct>=14) rank="B";
+  $("rank-val").textContent=rank;
+  $("game").className="bg1";
+  show("ending-screen");
+  sfx.fanfare();
+  confetti(120);
+  setTimeout(()=>confetti(80),1500);
+}
+$("end-retry").addEventListener("click",()=>{ sfx.tap(); resetAll(); show("title-screen"); $("game").className="bg1"; });
+
+/* enter key start */
+$("player-name").addEventListener("keydown",e=>{ if(e.key==="Enter") $("start-btn").click(); });
+</script>
+</body>
+</html>
